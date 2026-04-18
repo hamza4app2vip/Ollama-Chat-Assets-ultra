@@ -3,20 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ollama Chat API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: ollama
+    description: Ollama proxy operations
+  - name: downloads
+    description: Model download management
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +27,206 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /ollama/status:
+    get:
+      operationId: getOllamaStatus
+      tags: [ollama]
+      summary: Check if Ollama is reachable and get model list
+      responses:
+        "200":
+          description: Ollama status and models
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OllamaStatus"
+
+  /ollama/tags:
+    get:
+      operationId: listOllamaModels
+      tags: [ollama]
+      summary: List all locally available Ollama models
+      responses:
+        "200":
+          description: List of models
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OllamaModelList"
+
+  /downloads:
+    get:
+      operationId: listDownloads
+      tags: [downloads]
+      summary: List all download sessions
+      responses:
+        "200":
+          description: All download sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DownloadSession"
+
+  /downloads/parse:
+    post:
+      operationId: parseOllamaCommand
+      tags: [downloads]
+      summary: Parse an ollama command string and validate it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParseCommandBody"
+      responses:
+        "200":
+          description: Parsed result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParseCommandResult"
+        "400":
+          description: Parse error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /downloads/start:
+    post:
+      operationId: startDownload
+      tags: [downloads]
+      summary: Start downloading a model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartModelDownloadBody"
+      responses:
+        "200":
+          description: Download session created or resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadSession"
+        "400":
+          description: Invalid model or already running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Duplicate download in progress
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /downloads/{sessionId}:
+    get:
+      operationId: getDownload
+      tags: [downloads]
+      summary: Get a single download session by ID
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Download session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadSession"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /downloads/{sessionId}/cancel:
+    post:
+      operationId: cancelDownload
+      tags: [downloads]
+      summary: Cancel an in-progress download
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session after cancel
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadSession"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /downloads/{sessionId}/retry:
+    post:
+      operationId: retryDownload
+      tags: [downloads]
+      summary: Retry a failed or cancelled download
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Session after retry start
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DownloadSession"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /downloads/{sessionId}/dismiss:
+    delete:
+      operationId: dismissDownload
+      tags: [downloads]
+      summary: Remove a completed/failed/cancelled download from the list
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Dismissed
+        "400":
+          description: Cannot dismiss active download
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +237,139 @@ components:
       required:
         - status
 
+    OllamaStatus:
+      type: object
+      properties:
+        online:
+          type: boolean
+        message:
+          type: string
+        modelCount:
+          type: integer
+      required:
+        - online
+        - message
+        - modelCount
+
+    OllamaModel:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        modifiedAt:
+          type: string
+      required:
+        - name
+        - size
+        - modifiedAt
+
+    OllamaModelList:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/OllamaModel"
+      required:
+        - models
+
+    ParseCommandBody:
+      type: object
+      properties:
+        input:
+          type: string
+      required:
+        - input
+
+    ParseCommandResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        action:
+          type: ["string", "null"]
+        model:
+          type: ["string", "null"]
+        normalizedModel:
+          type: ["string", "null"]
+        rawInput:
+          type: string
+        validationErrors:
+          type: array
+          items:
+            type: string
+      required:
+        - valid
+        - action
+        - model
+        - normalizedModel
+        - rawInput
+        - validationErrors
+
+    StartModelDownloadBody:
+      type: object
+      properties:
+        model:
+          type: string
+      required:
+        - model
+
+    DownloadSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        model:
+          type: string
+        status:
+          type: string
+          enum: [pending, downloading, completed, failed, cancelled]
+        progressBytes:
+          type: integer
+        totalBytes:
+          type: ["integer", "null"]
+        percentComplete:
+          type: ["number", "null"]
+        speedBytesPerSec:
+          type: ["number", "null"]
+        avgSpeedBytesPerSec:
+          type: ["number", "null"]
+        etaSeconds:
+          type: ["number", "null"]
+        lastMessage:
+          type: ["string", "null"]
+        errorMessage:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+      required:
+        - sessionId
+        - model
+        - status
+        - progressBytes
+        - totalBytes
+        - percentComplete
+        - speedBytesPerSec
+        - avgSpeedBytesPerSec
+        - etaSeconds
+        - lastMessage
+        - errorMessage
+        - createdAt
+        - updatedAt
+        - completedAt
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: ["string", "null"]
+      required:
+        - error

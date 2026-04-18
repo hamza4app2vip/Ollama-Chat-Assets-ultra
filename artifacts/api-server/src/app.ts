@@ -3,6 +3,9 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { recoverStaleActiveSessions } from "./lib/sessionStore";
+
+recoverStaleActiveSessions();
 
 const app: Express = express();
 

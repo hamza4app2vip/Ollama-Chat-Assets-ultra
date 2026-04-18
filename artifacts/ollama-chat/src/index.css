@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Dark mode only — matching the Ollama Chat prototype */
+:root {
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
+
+  /* Dark theme colors matching #0a0b0f base */
+  --background: 226 20% 7%;        /* #0a0b0f */
+  --foreground: 225 25% 90%;       /* #e8eaf0 */
+  --border: 225 15% 15%;           /* rgba(255,255,255,0.08) */
+  --input: 225 15% 15%;
+  --ring: 225 100% 70%;            /* #6c8fff */
+
+  --card: 225 15% 10%;             /* #111318 */
+  --card-foreground: 225 25% 90%;
+  --card-border: 225 15% 15%;
+
+  --popover: 225 15% 10%;
+  --popover-foreground: 225 25% 90%;
+  --popover-border: 225 15% 15%;
+
+  --primary: 225 100% 71%;         /* #6c8fff */
+  --primary-foreground: 0 0% 100%;
+  --primary-border: hsl(225 100% 71%);
+
+  --secondary: 263 85% 74%;        /* #a78bfa */
+  --secondary-foreground: 0 0% 100%;
+  --secondary-border: hsl(263 85% 74%);
+
+  --muted: 225 15% 10%;
+  --muted-foreground: 225 10% 44%;  /* #6b7280 */
+  --muted-border: hsl(225 15% 15%);
+
+  --accent: 225 100% 71%;
+  --accent-foreground: 0 0% 100%;
+  --accent-border: hsl(225 100% 71%);
+
+  --destructive: 0 90% 71%;        /* #f87171 */
+  --destructive-foreground: 0 0% 100%;
+  --destructive-border: hsl(0 90% 71%);
+
+  --sidebar: 225 15% 10%;
+  --sidebar-foreground: 225 25% 90%;
+  --sidebar-border: 225 15% 15%;
+  --sidebar-primary: 225 100% 71%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-primary-border: hsl(225 100% 71%);
+  --sidebar-accent: 263 85% 74%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-accent-border: hsl(263 85% 74%);
+  --sidebar-ring: 225 100% 71%;
+
+  --chart-1: 225 100% 71%;
+  --chart-2: 263 85% 74%;
+  --chart-3: 158 68% 53%;
+  --chart-4: 38 92% 50%;
+  --chart-5: 0 90% 71%;
+
+  --app-font-sans: 'IBM Plex Sans Arabic', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: 'JetBrains Mono', 'Menlo', monospace;
+  --radius: .625rem;
+  --shadow-2xs: 0 2px 0 0 rgba(0,0,0,0.3);
+  --shadow-xs: 0 2px 4px 0 rgba(0,0,0,0.3);
+  --shadow-sm: 0 2px 8px 0 rgba(0,0,0,0.4);
+  --shadow: 0 4px 12px 0 rgba(0,0,0,0.4);
+  --shadow-md: 0 6px 16px 0 rgba(0,0,0,0.5);
+  --shadow-lg: 0 8px 24px 0 rgba(108,143,255,0.3);
+  --shadow-xl: 0 12px 32px 0 rgba(108,143,255,0.3);
+  --shadow-2xl: 0 16px 48px 0 rgba(108,143,255,0.3);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+  --sidebar-primary-border: hsl(var(--sidebar-primary));
+  --sidebar-accent-border: hsl(var(--sidebar-accent));
+  --secondary-border: hsl(var(--secondary));
+  --muted-border: hsl(var(--muted));
+  --accent-border: hsl(var(--accent));
+  --destructive-border: hsl(var(--destructive));
+}
+
+/* Ollama Chat custom variables */
+:root {
+  --bg: #0a0b0f;
+  --surface: #111318;
+  --glass: rgba(255,255,255,0.04);
+  --glass-border: rgba(255,255,255,0.08);
+  --oc-accent: #6c8fff;
+  --oc-accent2: #a78bfa;
+  --oc-text: #e8eaf0;
+  --oc-text-muted: #6b7280;
+  --user-bg: rgba(108,143,255,0.12);
+  --ai-bg: rgba(255,255,255,0.04);
+  --danger: #f87171;
+  --success: #34d399;
+  --thinking: rgba(167,139,250,0.08);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    height: 100%;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background: var(--bg);
+    color: var(--oc-text);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #root {
+    height: 100%;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--glass-border) transparent; }
+
+/* Loading dots animation */
+@keyframes bounce-dot {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-6px); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@layer utilities {
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+  }
+
+  .surface {
+    background: var(--surface);
+    border: 1px solid var(--glass-border);
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.3s ease;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.6s 0.2s forwards;
+    opacity: 0;
+  }
+}

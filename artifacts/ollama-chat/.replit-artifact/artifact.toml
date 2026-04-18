@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Ollama Chat"
+version = "1.0.0"
+id = "artifacts/ollama-chat"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21712
+
+[services.development]
+run = "pnpm --filter @workspace/ollama-chat run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ollama-chat", "run", "build" ]
+publicDir = "artifacts/ollama-chat/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21712"
+BASE_PATH = "/"
